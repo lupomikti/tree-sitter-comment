@@ -13,6 +13,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "directive"
+          },
+          {
+            "type": "SYMBOL",
             "name": "_full_uri"
           },
           {
@@ -51,6 +55,11 @@
           "value": ":"
         }
       ]
+    },
+    "directive": {
+      "type": "PATTERN",
+      "value": "@[\\w-]+",
+      "flags": "i"
     },
     "_user": {
       "type": "SEQ",

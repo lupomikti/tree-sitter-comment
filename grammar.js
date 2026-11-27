@@ -60,6 +60,7 @@ export default grammar({
     source: ($) => repeat(
       choice(
         $.tag,
+        $.directive,
         $._full_uri,
         alias($._text, "text"),
       ),
@@ -71,6 +72,8 @@ export default grammar({
       ":",
     ),
 
+    directive: (_) => /@[\w-]+/i,
+
     _user: ($) => seq(
       "(",
       alias(/[^()]+/, $.user),
@@ -81,12 +84,12 @@ export default grammar({
     _full_uri: ($) => seq($.uri, choice(alias($._end_char, "text"), /\s/)),
 
     // This token needs to be single regex, otherwise a partial match will result in an error.
-    uri: ($) => get_uri_regex(),
+    uri: (_) => get_uri_regex(),
 
     // Text tokens can be a single character, or a sequence of characters that aren't stop characters.
     _text: ($) => choice($._stop_char, notmatching(STOP_CHARS)),
-    _stop_char: ($) => choice(...STOP_CHARS),
-    _end_char: ($) => choice(...END_CHARS),
+    _stop_char: (_) => choice(...STOP_CHARS),
+    _end_char: (_) => choice(...END_CHARS),
   },
 });
 
@@ -103,7 +106,7 @@ export default grammar({
  * An end character is a character that marks the end of a sentence.
  */
 function get_uri_regex() {
-  let end_chars = escapeRegExp(END_CHARS.join(""));
+  const end_chars = escapeRegExp(END_CHARS.join(""));
   return new RegExp(
     `https?://([^\\s${end_chars}]|[${end_chars}][^\\s${end_chars}])+`,
   );
@@ -111,16 +114,18 @@ function get_uri_regex() {
 
 /**
  * Match any characters that aren't whitespace or that aren't in the given list.
+ * @param {string[]} chars
  */
 function notmatching(chars) {
-  chars = escapeRegExp(chars.join(""));
-  return new RegExp(`[^\\s${chars}]+`);
+  const chars_str = escapeRegExp(chars.join(""));
+  return new RegExp(`[^\\s${chars_str}]+`);
 }
 
 /**
  * Escape a string for use in a regular expression.
  *
  * Taken from https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions#escaping.
+ * @param {string} string
  */
 function escapeRegExp(string) {
   return string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
